@@ -1,0 +1,18 @@
+#==============================================================================
+# synth.ys — Yosys generic synthesis for mailbox_cdc (latch-free evidence).
+# Run from repo root (run_synth.sh cd's there):  yosys -s synth/synth.ys
+#==============================================================================
+read_verilog -sv rtl/mailbox_cdc.v
+
+# Canonical generic synthesis: hierarchy -> proc -> opt -> fsm -> techmap
+# -> mapping to internal primitives ($_DFF_*, $_AND_*, $_MUX_*, ...).
+synth -top mailbox_cdc
+
+# Structural sanity checks (multiple drivers / unconnected etc.).
+check
+
+# Cell histogram: a inferred latch would show as $_DLATCH_* here.
+stat
+
+# Emit the gate-level netlist for inspection.
+write_verilog -noexpr results/synth/mailbox_cdc_synth.v
